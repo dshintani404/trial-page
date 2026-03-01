@@ -2,10 +2,113 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>Hello World!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルなTODOリスト</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9f9f9;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello World!</h1>
-    <p>GitHub Pages</p>
+
+<div class="container">
+    <h2>📝 TODOリスト</h2>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="新しいタスクを入力...">
+        <button onclick="addTask()">追加</button>
+    </div>
+    <ul id="taskList">
+        </ul>
+</div>
+
+<script>
+    // 追加ボタンが押されたときの処理
+    function addTask() {
+        // 入力された文字を取得
+        const input = document.getElementById('taskInput');
+        const text = input.value.trim();
+
+        // 空欄の場合は何もしない
+        if (text === '') return;
+
+        // 新しいリスト(li)要素を作成
+        const li = document.createElement('li');
+        
+        // タスクのテキストと、削除ボタンをHTMLとしてセット
+        li.innerHTML = `
+            <span>${text}</span>
+            <button class="delete-btn" onclick="deleteTask(this)">削除</button>
+        `;
+
+        // ul要素（リストの親）の中に、作ったliを追加
+        document.getElementById('taskList').appendChild(li);
+
+        // 入力欄を空に戻す
+        input.value = '';
+    }
+
+    // 削除ボタンが押されたときの処理
+    function deleteTask(buttonElement) {
+        // 押されたボタンの親要素(li)ごと削除する
+        buttonElement.parentElement.remove();
+    }
+</script>
+
 </body>
 </html>
