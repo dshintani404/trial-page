@@ -3,111 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>シンプルなTODOリスト</title>
+    <title>ReactのTODOリスト</title>
     <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f9f9f9;
-            padding: 20px;
-        }
-        .container {
-            max-width: 400px;
-            margin: 0 auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h2 {
-            text-align: center;
-            color: #333;
-        }
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        input[type="text"] {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        button {
-            padding: 10px 15px;
-            background-color: #28a745;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #218838;
-        }
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-        li {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            border-bottom: 1px solid #eee;
-        }
-        .delete-btn {
-            background-color: #dc3545;
-            padding: 5px 10px;
-            font-size: 0.8em;
-        }
-        .delete-btn:hover {
-            background-color: #c82333;
-        }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f4f8; padding: 20px; }
+        .container { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        ul { list-style-type: none; padding: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .delete-btn { background-color: #dc3545; padding: 5px 10px; font-size: 0.8em; }
+        .delete-btn:hover { background-color: #c82333; }
     </style>
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
 
-<div class="container">
-    <h2>📝 TODOリスト</h2>
-    <div class="input-group">
-        <input type="text" id="taskInput" placeholder="新しいタスクを入力...">
-        <button onclick="addTask()">追加</button>
-    </div>
-    <ul id="taskList">
-        </ul>
-</div>
+<div id="root"></div>
 
-<script>
-    // 追加ボタンが押されたときの処理
-    function addTask() {
-        // 入力された文字を取得
-        const input = document.getElementById('taskInput');
-        const text = input.value.trim();
+<script type="text/babel">
+    const { useState } = React;
 
-        // 空欄の場合は何もしない
-        if (text === '') return;
+    function TodoApp() {
+        // タスクのリストを管理するステート（初期値は空の配列）
+        const [tasks, setTasks] = useState([]);
+        // 入力欄の文字を管理するステート
+        const [inputText, setInputText] = useState("");
 
-        // 新しいリスト(li)要素を作成
-        const li = document.createElement('li');
-        
-        // タスクのテキストと、削除ボタンをHTMLとしてセット
-        li.innerHTML = `
-            <span>${text}</span>
-            <button class="delete-btn" onclick="deleteTask(this)">削除</button>
-        `;
+        // 追加ボタンを押したときの処理
+        const handleAddTask = () => {
+            if (inputText.trim() === "") return;
+            // 新しいタスクを配列に追加する
+            setTasks([...tasks, inputText]);
+            // 入力欄を空にする
+            setInputText("");
+        };
 
-        // ul要素（リストの親）の中に、作ったliを追加
-        document.getElementById('taskList').appendChild(li);
+        // 削除ボタンを押したときの処理
+        const handleDeleteTask = (indexToRemove) => {
+            // 指定されたインデックス以外のタスクだけを残す
+            const newTasks = tasks.filter((task, index) => index !== indexToRemove);
+            setTasks(newTasks);
+        };
 
-        // 入力欄を空に戻す
-        input.value = '';
+        return (
+            <div className="container">
+                <h2>⚛️ React TODOリスト</h2>
+                <div className="input-group">
+                    <input 
+                        type="text" 
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        placeholder="新しいタスクを入力..." 
+                    />
+                    <button onClick={handleAddTask}>追加</button>
+                </div>
+                <ul>
+                    {tasks.map((task, index) => (
+                        <li key={index}>
+                            <span>{task}</span>
+                            <button 
+                                className="delete-btn" 
+                                onClick={() => handleDeleteTask(index)}
+                            >
+                                削除
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        );
     }
 
-    // 削除ボタンが押されたときの処理
-    function deleteTask(buttonElement) {
-        // 押されたボタンの親要素(li)ごと削除する
-        buttonElement.parentElement.remove();
-    }
+    // rootというIDを持つdiv要素に、TodoAppコンポーネントを描画する
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<TodoApp />);
 </script>
 
 </body>
